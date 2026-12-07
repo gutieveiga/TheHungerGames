@@ -119,7 +119,7 @@
       border-bottom-color: var(--gold-light);
     }
 
-    /* Estilos do Mapa SVG de Panem */
+    /* Estilos do Mapa SVG Fallback de Panem */
     .map-district {
       fill: #1a1d21;
       stroke: #7a735f;
@@ -140,7 +140,7 @@
       fill: #262520;
       stroke: #b5ae96;
       stroke-width: 2;
-      pointer-events: none; /* A Capital não é clicável */
+      pointer-events: none;
     }
 
     .map-label {
@@ -153,21 +153,31 @@
       user-select: none;
     }
 
-    /* Filtros harmonizados com a paleta grafite e dourado acinzentado */
-    .filter-panem-logo {
-      filter: saturate(0.55) contrast(1.05);
+    /* Integração visual das imagens locais com fundo branco ao tema escuro de Panem */
+    .filter-capitol-emblem {
+      filter: invert(1) sepia(0.28) saturate(0.7) brightness(0.95);
+      mix-blend-mode: screen;
     }
 
     .filter-panem-banner {
       filter: saturate(0.45) contrast(1.08) brightness(0.48);
     }
 
-    .filter-panem-distritos {
-      filter: saturate(0.55) contrast(1.04) brightness(0.94);
+    .filter-distritos-inverted {
+      filter: invert(1) sepia(0.24) saturate(0.65) brightness(0.95);
+      mix-blend-mode: screen;
     }
 
     .filter-panem-map {
-      filter: saturate(0.6) contrast(1.06) brightness(0.92);
+      filter: saturate(0.78) contrast(1.06) brightness(0.94);
+    }
+
+    /* Sprite individual dos 12 distritos extraído de distritos.jpg */
+    .district-sprite {
+      background-repeat: no-repeat;
+      background-size: 500% 300%;
+      filter: invert(1) sepia(0.28) saturate(0.7) brightness(0.96);
+      mix-blend-mode: screen;
     }
 
     /* Marcadores interativos sobre o mapa panem map.jpg */
@@ -178,30 +188,33 @@
       align-items: center;
       justify-content: center;
       min-width: 34px;
-      height: 34px;
+      height: 28px;
       padding: 0 7px;
       border-radius: 9999px;
-      background: rgba(11, 12, 13, 0.82);
-      border: 1.5px solid rgba(181, 174, 150, 0.72);
+      background: rgba(11, 12, 13, 0.78);
+      border: 1.5px solid rgba(207, 201, 182, 0.78);
       color: #cfc9b6;
       font-family: 'Cinzel', serif;
       font-weight: 700;
-      font-size: 11px;
+      font-size: 10px;
       letter-spacing: 0.06em;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
       transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
       z-index: 10;
     }
 
     .map-pin:hover,
-    .map-pin:focus-visible {
-      transform: translate(-50%, -50%) scale(1.16);
+    .map-pin:focus-visible,
+    .map-pin.is-hovered {
+      transform: translate(-50%, -50%) scale(1.18);
       background: rgba(44, 42, 36, 0.96);
       border-color: #ffffff;
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(207, 201, 182, 0.45);
+      box-shadow: 0 0 18px rgba(207, 201, 182, 0.55);
       outline: none;
+      z-index: 15;
     }
 
     .map-pin-capitol {
@@ -210,18 +223,18 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 9999px;
-      background: rgba(19, 21, 24, 0.9);
+      background: rgba(19, 21, 24, 0.88);
       border: 1.5px solid #cfc9b6;
       color: #cfc9b6;
       font-family: 'Cinzel', serif;
       font-weight: 700;
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: 0.12em;
-      pointer-events: none; /* A Capital não é clicável */
+      pointer-events: none;
       user-select: none;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
       z-index: 12;
     }
 
@@ -259,57 +272,41 @@
   <header class="sticky top-0 z-40 border-b border-[#9e967d]/25 bg-[#0b0c0d]/95 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
 
-      <!-- Logo / Emblema da Bandeira de Panem (Easter Egg secreto sem dicas ou title) -->
-      <div id="panem-emblem-trigger" class="flex items-center gap-4 select-none">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full overflow-hidden border border-[#9e967d]/60 bg-[#111316] flex items-center justify-center shadow-lg">
+      <!-- Logo / Emblema da Capital (Capitol.jpg + Easter Egg secreto) -->
+      <div id="panem-emblem-trigger" class="flex items-center gap-4 select-none cursor-pointer group">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full overflow-hidden border border-[#9e967d]/60 group-hover:border-[#cfc9b6] bg-[#111316] flex items-center justify-center shadow-lg transition">
           <img
             id="img-panem-logo"
-            alt="Emblema de Panem"
-            class="hidden w-full h-full object-contain p-1.5 filter-panem-logo"
+            alt="Emblema Oficial da Capital de Panem"
+            class="hidden w-full h-full object-contain p-1.5 filter-capitol-emblem"
           />
           <svg id="fallback-panem-logo" viewBox="0 0 120 120" class="w-full h-full" aria-label="Emblema de Panem">
-            <!-- Anel externo -->
             <circle cx="60" cy="60" r="56" fill="#111316" stroke="#9e967d" stroke-width="1.5" />
             <circle cx="60" cy="60" r="51" fill="none" stroke="#5e594a" stroke-width="0.8" stroke-dasharray="2 2" />
-
-            <!-- Coroa de Louros Esquerda -->
             <g fill="none" stroke="#b5ae96" stroke-width="1.4" stroke-linecap="round">
               <path d="M56 102 C30 98 16 78 18 52 C19 36 28 24 40 17" />
               <path d="M22 65 L14 60 M21 53 L14 48 M24 41 L18 35 M30 30 L25 23 M38 22 L35 14" />
               <path d="M26 76 L18 74 M34 86 L27 87 M44 94 L39 98" />
             </g>
-
-            <!-- Coroa de Louros Direita -->
             <g fill="none" stroke="#b5ae96" stroke-width="1.4" stroke-linecap="round">
               <path d="M64 102 C90 98 104 78 102 52 C101 36 92 24 80 17" />
               <path d="M98 65 L106 60 M99 53 L106 48 M96 41 L102 35 M90 30 L95 23 M82 22 L85 14" />
               <path d="M94 76 L102 74 M86 86 L93 87 M76 94 L81 98" />
             </g>
-
-            <!-- Águia Estilizada de Asas Abertas -->
             <g fill="#9e967d" stroke="#cfc9b6" stroke-width="0.6">
-              <!-- Asas -->
               <path d="M60 44 L26 28 L30 38 L22 39 L31 46 L25 50 L46 54 L60 52 Z" />
               <path d="M60 44 L94 28 L90 38 L98 39 L89 46 L95 50 L74 54 L60 52 Z" />
-              <!-- Cabeça e pescoço -->
               <path d="M56 36 C56 31 62 30 65 32 L69 34 L64 36 L63 45 L57 45 Z" />
-              <!-- Cauda -->
               <path d="M54 68 L66 68 L70 80 L60 76 L50 80 Z" />
             </g>
-
-            <!-- Flechas Cruzadas nas Garras -->
             <g stroke="#cfc9b6" stroke-width="1.2" stroke-linecap="round">
               <line x1="38" y1="74" x2="82" y2="58" />
               <line x1="38" y1="58" x2="82" y2="74" />
               <polygon points="84,57 78,57 80,61" fill="#cfc9b6" />
               <polygon points="84,75 80,71 78,75" fill="#cfc9b6" />
             </g>
-
-            <!-- Escudo no Peito com Estrela -->
             <path d="M51 45 L69 45 L69 57 C69 64 60 69 60 69 C60 69 51 64 51 57 Z" fill="#131518" stroke="#cfc9b6" stroke-width="1.2" />
             <polygon points="60,49 61.8,54 67,54 62.8,57 64.4,62 60,59 55.6,62 57.2,57 53,54 58.2,54" fill="#cfc9b6" />
-
-            <!-- Faixa com texto PANEM -->
             <rect x="34" y="84" width="52" height="14" rx="2" fill="#131518" stroke="#9e967d" stroke-width="1" />
             <text x="60" y="94.5" text-anchor="middle" fill="#cfc9b6" font-family="Cinzel, serif" font-size="9.5" font-weight="700" letter-spacing="2">PANEM</text>
           </svg>
@@ -347,7 +344,7 @@
          ABA 1: BOAS-VINDAS & OS 12 DISTRITOS
          ======================================================= -->
     <section id="section-welcome" class="animate-fade space-y-10">
-      <!-- Banner Institucional com fundo cinematográfico panem.webp -->
+      <!-- Banner Institucional -->
       <div class="panel-capitol rounded-xl p-6 sm:p-10 text-center relative overflow-hidden">
         <img
           id="img-panem-banner"
@@ -381,32 +378,6 @@
         </div>
       </div>
 
-      <!-- Painel Institucional: Insígnias Oficiais dos Doze Distritos (distritos.jpg) -->
-      <div id="distritos-chart-panel" class="hidden panel-capitol rounded-xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#9e967d]/20 pb-3">
-          <div>
-            <p class="text-[10px] uppercase tracking-[0.3em] text-[#9e967d]">Arquivo Heráldico da Capital</p>
-            <h3 class="font-imperial text-lg sm:text-xl tracking-[0.1em] text-[#cfc9b6]">
-              Insígnias Oficiais dos Doze Distritos de Panem
-            </h3>
-          </div>
-          <span class="text-xs text-[#9e967d]">Clique na imagem para ampliar em detalhes</span>
-        </div>
-        <div
-          onclick="openLightbox()"
-          role="button"
-          tabindex="0"
-          onkeydown="if(event.key==='Enter'||event.key===' ') openLightbox()"
-          class="cursor-zoom-in rounded-lg overflow-hidden border border-[#9e967d]/35 bg-[#0d0f11] p-2 sm:p-4 transition hover:border-[#cfc9b6]/70"
-        >
-          <img
-            id="img-distritos-chart"
-            alt="Insígnias Oficiais dos Doze Distritos de Panem"
-            class="w-full h-auto max-h-[460px] object-contain mx-auto rounded filter-panem-distritos"
-          />
-        </div>
-      </div>
-
       <!-- Grade dos 12 Distritos -->
       <div>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 border-b border-[#9e967d]/20 pb-3">
@@ -427,6 +398,32 @@
           <!-- Renderizado dinamicamente via JavaScript -->
         </div>
       </div>
+
+      <!-- Painel Institucional: Insígnias Oficiais dos Distritos (distritos.jpg) -->
+      <div id="distritos-chart-panel" class="hidden panel-capitol rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#9e967d]/20 pb-3">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.3em] text-[#9e967d]">Arquivo Heráldico da Capital</p>
+            <h3 class="font-imperial text-lg sm:text-xl tracking-[0.1em] text-[#cfc9b6]">
+              Quadro Geral das Insígnias de Panem
+            </h3>
+          </div>
+          <span class="text-xs text-[#9e967d]">Clique na imagem para ampliar em detalhes</span>
+        </div>
+        <div
+          onclick="openLightbox()"
+          role="button"
+          tabindex="0"
+          onkeydown="if(event.key==='Enter'||event.key===' ') openLightbox()"
+          class="cursor-zoom-in rounded-lg overflow-hidden border border-[#9e967d]/35 bg-[#111316] p-3 sm:p-5 transition hover:border-[#cfc9b6]/70"
+        >
+          <img
+            id="img-distritos-chart"
+            alt="Insígnias Oficiais dos Distritos de Panem"
+            class="w-full h-auto max-h-[460px] object-contain mx-auto rounded filter-distritos-inverted"
+          />
+        </div>
+      </div>
     </section>
 
     <!-- =======================================================
@@ -441,16 +438,16 @@
           </h2>
         </div>
         <p class="text-xs text-[#9e967d] max-w-md">
-          Passe o cursor sobre qualquer um dos 12 distritos para inspecionar sua função ou clique na região para ir diretamente à Colheita.
+          Passe o cursor sobre qualquer um dos 12 distritos no mapa para inspecionar sua função ou clique no marcador para ir diretamente à Colheita.
         </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Mapa Interativo (panem map.jpg com overlay + fallback SVG) -->
+        <!-- Mapa Interativo (panem map.jpg com marcadores alinhados + fallback SVG) -->
         <div class="lg:col-span-8 panel-capitol rounded-xl p-4 sm:p-6">
           <div class="relative w-full overflow-hidden rounded-lg bg-[#0d0f11] border border-[#9e967d]/25 p-2 sm:p-3">
 
-            <!-- Camada 1: Imagem local panem map.jpg + marcadores interativos responsivos -->
+            <!-- Camada 1: Imagem local panem map.jpg + marcadores interativos alinhados -->
             <div id="map-image-wrapper" class="hidden relative w-full select-none">
               <img
                 id="img-panem-map"
@@ -458,23 +455,23 @@
                 class="w-full h-auto block rounded filter-panem-map"
               />
 
-              <!-- Marcadores clicáveis dos 12 Distritos (posicionados conforme a geografia de Panem) -->
-              <button type="button" class="map-pin" data-district="7" style="left: 22%; top: 22%;" aria-label="Distrito 7">D7</button>
-              <button type="button" class="map-pin" data-district="4" style="left: 15%; top: 48%;" aria-label="Distrito 4">D4</button>
-              <button type="button" class="map-pin" data-district="1" style="left: 34%; top: 34%;" aria-label="Distrito 1">D1</button>
-              <button type="button" class="map-pin" data-district="5" style="left: 25%; top: 57%;" aria-label="Distrito 5">D5</button>
-              <button type="button" class="map-pin" data-district="2" style="left: 38%; top: 60%;" aria-label="Distrito 2">D2</button>
-              <button type="button" class="map-pin" data-district="10" style="left: 40%; top: 77%;" aria-label="Distrito 10">D10</button>
-              <button type="button" class="map-pin" data-district="9" style="left: 50%; top: 36%;" aria-label="Distrito 9">D9</button>
-              <button type="button" class="map-pin" data-district="6" style="left: 65%; top: 30%;" aria-label="Distrito 6">D6</button>
-              <button type="button" class="map-pin" data-district="3" style="left: 64%; top: 47%;" aria-label="Distrito 3">D3</button>
-              <button type="button" class="map-pin" data-district="8" style="left: 58%; top: 60%;" aria-label="Distrito 8">D8</button>
-              <button type="button" class="map-pin" data-district="11" style="left: 62%; top: 73%;" aria-label="Distrito 11">D11</button>
-              <button type="button" class="map-pin" data-district="12" style="left: 77%; top: 54%;" aria-label="Distrito 12">D12</button>
+              <!-- Marcadores clicáveis alinhados com as regiões exatas de panem map.jpg -->
+              <button type="button" class="map-pin" data-district="7" style="left: 25%; top: 18%;" aria-label="Distrito 7">D7</button>
+              <button type="button" class="map-pin" data-district="4" style="left: 8.5%; top: 38%;" aria-label="Distrito 4">D4</button>
+              <button type="button" class="map-pin" data-district="1" style="left: 31%; top: 27%;" aria-label="Distrito 1">D1</button>
+              <button type="button" class="map-pin" data-district="5" style="left: 17.5%; top: 59%;" aria-label="Distrito 5">D5</button>
+              <button type="button" class="map-pin" data-district="2" style="left: 32.5%; top: 54.5%;" aria-label="Distrito 2">D2</button>
+              <button type="button" class="map-pin" data-district="10" style="left: 34%; top: 79%;" aria-label="Distrito 10">D10</button>
+              <button type="button" class="map-pin" data-district="9" style="left: 45.5%; top: 39.5%;" aria-label="Distrito 9">D9</button>
+              <button type="button" class="map-pin" data-district="6" style="left: 66.5%; top: 27.5%;" aria-label="Distrito 6">D6</button>
+              <button type="button" class="map-pin" data-district="3" style="left: 58.5%; top: 42.5%;" aria-label="Distrito 3">D3</button>
+              <button type="button" class="map-pin" data-district="8" style="left: 59.5%; top: 55.5%;" aria-label="Distrito 8">D8</button>
+              <button type="button" class="map-pin" data-district="11" style="left: 52.5%; top: 67%;" aria-label="Distrito 11">D11</button>
+              <button type="button" class="map-pin" data-district="12" style="left: 74%; top: 50.5%;" aria-label="Distrito 12">D12</button>
 
               <!-- A CAPITAL (Destaque visual com estrela, NÃO CLICÁVEL) -->
-              <div class="map-pin-capitol" style="left: 37%; top: 47%;" aria-label="A Capital">
-                <svg viewBox="0 0 20 20" class="w-3 h-3 fill-[#cfc9b6] shrink-0">
+              <div class="map-pin-capitol" style="left: 30%; top: 39.5%;" aria-label="A Capital">
+                <svg viewBox="0 0 20 20" class="w-2.5 h-2.5 fill-[#cfc9b6] shrink-0">
                   <polygon points="10,1 12.6,6.8 19,7.4 14.1,11.6 15.6,18 10,14.6 4.4,18 5.9,11.6 1,7.4 7.4,6.8" />
                 </svg>
                 <span>CAPITAL</span>
@@ -489,79 +486,50 @@
                 </pattern>
               </defs>
 
-              <!-- Grade Cartográfica de Fundo -->
               <rect width="800" height="580" fill="url(#mapGrid)" />
 
-              <!-- Costa / Silhueta de Panem dividida em 12 Distritos + A Capital -->
-              <!-- Distrito 7: Madeira (Noroeste) -->
-              <path class="map-district" data-district="7"
-                d="M 110 60 L 295 55 L 325 145 L 220 170 L 145 160 L 95 120 Z" />
+              <path class="map-district" data-district="7" d="M 110 60 L 295 55 L 325 145 L 220 170 L 145 160 L 95 120 Z" />
               <text x="205" y="120" class="map-label">D7</text>
 
-              <!-- Distrito 1: Artigos de Luxo (Norte das Rochosas) -->
-              <path class="map-district" data-district="1"
-                d="M 220 170 L 325 145 L 350 235 L 250 245 L 185 215 Z" />
+              <path class="map-district" data-district="1" d="M 220 170 L 325 145 L 350 235 L 250 245 L 185 215 Z" />
               <text x="275" y="205" class="map-label">D1</text>
 
-              <!-- Distrito 4: Pesca (Costa Oeste) -->
-              <path class="map-district" data-district="4"
-                d="M 95 120 L 145 160 L 185 215 L 165 320 L 125 365 L 75 290 L 65 190 Z" />
+              <path class="map-district" data-district="4" d="M 95 120 L 145 160 L 185 215 L 165 320 L 125 365 L 75 290 L 65 190 Z" />
               <text x="120" y="255" class="map-label">D4</text>
 
-              <!-- Distrito 5: Energia (Sudoeste) -->
-              <path class="map-district" data-district="5"
-                d="M 185 215 L 250 245 L 235 350 L 200 410 L 125 365 L 165 320 Z" />
+              <path class="map-district" data-district="5" d="M 185 215 L 250 245 L 235 350 L 200 410 L 125 365 L 165 320 Z" />
               <text x="190" y="325" class="map-label">D5</text>
 
-              <!-- A CAPITAL (Montanhas Rochosas - NÃO CLICÁVEL) -->
               <g>
-                <path class="map-capitol"
-                  d="M 250 245 L 350 235 L 355 295 L 245 305 Z" />
+                <path class="map-capitol" d="M 250 245 L 350 235 L 355 295 L 245 305 Z" />
                 <polygon points="300,256 303,264 312,264 305,269 307,277 300,272 293,277 295,269 288,264 297,264" fill="#cfc9b6" style="pointer-events:none;" />
                 <text x="300" y="293" class="map-label" style="font-size:10px; letter-spacing:1.5px; fill:#cfc9b6;">A CAPITAL</text>
               </g>
 
-              <!-- Distrito 2: Alvenaria (Sul das Rochosas) -->
-              <path class="map-district" data-district="2"
-                d="M 245 305 L 355 295 L 365 405 L 255 415 L 235 350 Z" />
+              <path class="map-district" data-district="2" d="M 245 305 L 355 295 L 365 405 L 255 415 L 235 350 Z" />
               <text x="302" y="362" class="map-label">D2</text>
 
-              <!-- Distrito 10: Pecuária (Extremo Sul) -->
-              <path class="map-district" data-district="10"
-                d="M 200 410 L 255 415 L 365 405 L 415 470 L 360 545 L 295 535 L 255 475 L 195 445 Z" />
+              <path class="map-district" data-district="10" d="M 200 410 L 255 415 L 365 405 L 415 470 L 360 545 L 295 535 L 255 475 L 195 445 Z" />
               <text x="315" y="475" class="map-label">D10</text>
 
-              <!-- Distrito 9: Grãos (Grandes Planícies Centrais) -->
-              <path class="map-district" data-district="9"
-                d="M 295 55 L 445 55 L 460 220 L 440 315 L 355 295 L 350 235 L 325 145 Z" />
+              <path class="map-district" data-district="9" d="M 295 55 L 445 55 L 460 220 L 440 315 L 355 295 L 350 235 L 325 145 Z" />
               <text x="395" y="185" class="map-label">D9</text>
 
-              <!-- Distrito 6: Transporte (Região dos Grandes Lagos / Nordeste Central) -->
-              <path class="map-district" data-district="6"
-                d="M 445 55 L 615 70 L 650 165 L 555 215 L 460 220 Z" />
+              <path class="map-district" data-district="6" d="M 445 55 L 615 70 L 650 165 L 555 215 L 460 220 Z" />
               <text x="545" y="145" class="map-label">D6</text>
 
-              <!-- Distrito 3: Tecnologia (Leste-Central) -->
-              <path class="map-district" data-district="3"
-                d="M 460 220 L 555 215 L 615 265 L 575 320 L 440 315 Z" />
+              <path class="map-district" data-district="3" d="M 460 220 L 555 215 L 615 265 L 575 320 L 440 315 Z" />
               <text x="520" y="275" class="map-label">D3</text>
 
-              <!-- Distrito 8: Têxteis (Centro-Leste) -->
-              <path class="map-district" data-district="8"
-                d="M 355 295 L 440 315 L 575 320 L 595 375 L 420 385 L 365 405 Z" />
+              <path class="map-district" data-district="8" d="M 355 295 L 440 315 L 575 320 L 595 375 L 420 385 L 365 405 Z" />
               <text x="468" y="355" class="map-label">D8</text>
 
-              <!-- Distrito 11: Agricultura (Sudeste) -->
-              <path class="map-district" data-district="11"
-                d="M 365 405 L 420 385 L 595 375 L 615 445 L 520 480 L 415 470 Z" />
+              <path class="map-district" data-district="11" d="M 365 405 L 420 385 L 595 375 L 615 445 L 520 480 L 415 470 Z" />
               <text x="495" y="432" class="map-label">D11</text>
 
-              <!-- Distrito 12: Mineração (Apalaches / Leste) -->
-              <path class="map-district" data-district="12"
-                d="M 575 320 L 615 265 L 685 240 L 710 315 L 660 390 L 595 375 Z" />
+              <path class="map-district" data-district="12" d="M 575 320 L 615 265 L 685 240 L 710 315 L 660 390 L 595 375 Z" />
               <text x="645" y="325" class="map-label">D12</text>
 
-              <!-- Rosa dos Ventos Decorativa -->
               <g transform="translate(725, 505)" opacity="0.55">
                 <circle cx="0" cy="0" r="28" fill="none" stroke="#9e967d" stroke-width="1" />
                 <polygon points="0,-24 4,-4 0,0 -4,-4" fill="#cfc9b6" />
@@ -608,7 +576,7 @@
       <!-- Cabeçalho do Distrito Selecionado -->
       <div class="panel-capitol rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-          <div id="reaping-district-seal" class="w-16 h-16 shrink-0"></div>
+          <div id="reaping-district-seal" class="w-16 h-20 shrink-0 flex items-center justify-center"></div>
           <div>
             <p class="text-[11px] uppercase tracking-[0.3em] text-[#9e967d]">Cerimônia Oficial da Colheita</p>
             <h2 id="reaping-district-name" class="font-imperial text-2xl sm:text-3xl text-[#cfc9b6]">
@@ -785,7 +753,6 @@
 
       <!-- ETAPA 3B: TRIBUTO CONVOCADO (SORTEADO OU VOLUNTÁRIO) -->
       <div id="reaping-step-selected" class="hidden panel-capitol rounded-xl p-6 sm:p-10 space-y-8 relative overflow-hidden">
-        <!-- Fundo sutil de panem.webp no cabeçalho da convocação -->
         <div class="text-center space-y-2 border-b border-[#9e967d]/25 pb-6 relative rounded-lg overflow-hidden p-4 -m-2 mb-2">
           <img
             id="img-panem-convocation"
@@ -903,15 +870,12 @@
       <div class="w-20 h-20 mx-auto mb-4">
         <svg viewBox="0 0 100 100" class="w-full h-full">
           <g fill="none" stroke="#e8e6df" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Caule e folhas -->
             <path d="M50 62 L50 92" stroke="#9e967d" />
             <path d="M50 78 C40 76 34 70 36 64 C42 66 47 71 50 78 Z" fill="#1c1f23" stroke="#9e967d" />
             <path d="M50 82 C60 80 66 74 64 68 C58 70 53 75 50 82 Z" fill="#1c1f23" stroke="#9e967d" />
-            <!-- Pétalas externas -->
             <path d="M50 62 C32 62 24 48 30 34 C34 25 44 20 50 22 C56 20 66 25 70 34 C76 48 68 62 50 62 Z" fill="#dcdad2" fill-opacity="0.14" />
             <path d="M35 45 C30 35 38 25 50 26 C62 25 70 35 65 45" />
             <path d="M38 52 C34 42 42 32 50 32 C58 32 66 42 62 52" />
-            <!-- Espiral central -->
             <path d="M50 42 C46 42 44 39 46 36 C48 34 53 34 55 38 C57 42 53 47 48 47 C42 47 39 41 42 35" />
           </g>
         </svg>
@@ -939,17 +903,17 @@
     <div class="relative max-w-5xl w-full panel-capitol rounded-xl p-3 sm:p-5 animate-fade">
       <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#9e967d]/25">
         <p class="font-imperial text-sm sm:text-base tracking-[0.12em] text-[#cfc9b6]">
-          Insígnias Oficiais dos Doze Distritos de Panem
+          Insígnias Oficiais dos Distritos de Panem
         </p>
         <button onclick="closeLightbox()" aria-label="Fechar ampliação" class="text-[#9e967d] hover:text-white text-2xl leading-none px-2">
           &times;
         </button>
       </div>
-      <div class="overflow-auto max-h-[80vh] rounded-lg bg-[#0b0c0d] p-2">
+      <div class="overflow-auto max-h-[80vh] rounded-lg bg-[#111316] p-3">
         <img
           id="img-lightbox-distritos"
-          alt="Insígnias Oficiais dos Doze Distritos de Panem ampliadas"
-          class="w-full h-auto object-contain mx-auto rounded"
+          alt="Insígnias Oficiais dos Distritos de Panem ampliadas"
+          class="w-full h-auto object-contain mx-auto rounded filter-distritos-inverted"
         />
       </div>
     </div>
@@ -961,20 +925,32 @@
   <script>
     // ---------------------------------------------------------
     // SISTEMA INTELIGENTE DE CARREGAMENTO DE IMAGENS LOCAIS
+    // (Suporta raiz e subpastas para GitHub Pages)
     // ---------------------------------------------------------
     const IMAGE_FOLDERS = ["./", "./imagens/", "./img/", "./images/", "./assets/"];
 
-    function loadLocalImage(filename, onSuccess, onFail) {
-      let index = 0;
+    const loadedAssets = {
+      capitolUrl: null,
+      distritosUrl: null,
+      mapUrl: null,
+      bannerUrl: null
+    };
 
+    function loadLocalImageVariants(filenames, onSuccess, onFail) {
+      const candidates = [];
+      for (const folder of IMAGE_FOLDERS) {
+        for (const name of filenames) {
+          candidates.push(encodeURI(folder + name));
+        }
+      }
+
+      let index = 0;
       function tryNext() {
-        if (index >= IMAGE_FOLDERS.length) {
+        if (index >= candidates.length) {
           if (typeof onFail === "function") onFail();
           return;
         }
-        const candidateUrl = encodeURI(IMAGE_FOLDERS[index] + filename);
-        index++;
-
+        const candidateUrl = candidates[index++];
         const probe = new Image();
         probe.onload = () => onSuccess(candidateUrl);
         probe.onerror = () => tryNext();
@@ -985,57 +961,81 @@
     }
 
     function initLocalImages() {
-      // 1. logo.avif -> Cabeçalho (#panem-emblem-trigger)
-      loadLocalImage("logo.avif", (url) => {
-        const img = document.getElementById("img-panem-logo");
-        const fallback = document.getElementById("fallback-panem-logo");
-        if (img && fallback) {
-          img.src = url;
-          img.classList.remove("hidden");
-          fallback.classList.add("hidden");
+      // 1. Capitol.jpg -> Emblema do cabeçalho (#panem-emblem-trigger)
+      loadLocalImageVariants(
+        ["Capitol.jpg", "capitol.jpg", "CAPITOL.jpg", "Capitol.png", "capitol.png", "logo.avif"],
+        (url) => {
+          loadedAssets.capitolUrl = url;
+          const img = document.getElementById("img-panem-logo");
+          const fallback = document.getElementById("fallback-panem-logo");
+          if (img && fallback) {
+            img.src = url;
+            img.classList.remove("hidden");
+            fallback.classList.add("hidden");
+          }
         }
-      });
+      );
 
-      // 2. panem.webp -> Fundo cinematográfico do banner e cabeçalho de convocação
-      loadLocalImage("panem.webp", (url) => {
-        const bannerImg = document.getElementById("img-panem-banner");
-        const bannerOverlay = document.getElementById("banner-gradient-overlay");
-        if (bannerImg && bannerOverlay) {
-          bannerImg.src = url;
-          bannerImg.classList.remove("hidden");
-          bannerOverlay.classList.remove("hidden");
-        }
+      // 2. distritos.jpg -> Selos individuais dos 12 cards + Quadro Geral + Lightbox
+      loadLocalImageVariants(
+        ["distritos.jpg", "Distritos.jpg", "DISTRITOS.jpg", "distritos.png"],
+        (url) => {
+          loadedAssets.distritosUrl = url;
 
-        const convImg = document.getElementById("img-panem-convocation");
-        if (convImg) {
-          convImg.src = url;
-          convImg.classList.remove("hidden");
-        }
-      });
+          // Atualiza os cards e o selo da Colheita caso já estejam renderizados
+          renderDistrictsGrid();
+          if (selectedDistrict) {
+            document.getElementById("reaping-district-seal").innerHTML = getDistrictSealHTML(selectedDistrict, "w-16 h-20");
+          }
 
-      // 3. distritos.jpg -> Painel institucional acima da grade + Lightbox
-      loadLocalImage("distritos.jpg", (url) => {
-        const panel = document.getElementById("distritos-chart-panel");
-        const chartImg = document.getElementById("img-distritos-chart");
-        const lightboxImg = document.getElementById("img-lightbox-distritos");
-        if (panel && chartImg && lightboxImg) {
-          chartImg.src = url;
-          lightboxImg.src = url;
-          panel.classList.remove("hidden");
+          // Exibe o painel do Quadro Geral e prepara o Lightbox
+          const panel = document.getElementById("distritos-chart-panel");
+          const chartImg = document.getElementById("img-distritos-chart");
+          const lightboxImg = document.getElementById("img-lightbox-distritos");
+          if (panel && chartImg && lightboxImg) {
+            chartImg.src = url;
+            lightboxImg.src = url;
+            panel.classList.remove("hidden");
+          }
         }
-      });
+      );
 
-      // 4. panem map.jpg -> Mapa de Panem com marcadores interativos (substituindo o fallback SVG)
-      loadLocalImage("panem map.jpg", (url) => {
-        const wrapper = document.getElementById("map-image-wrapper");
-        const mapImg = document.getElementById("img-panem-map");
-        const svgFallback = document.getElementById("map-svg-fallback");
-        if (wrapper && mapImg && svgFallback) {
-          mapImg.src = url;
-          wrapper.classList.remove("hidden");
-          svgFallback.classList.add("hidden");
+      // 3. panem map.jpg -> Mapa interativo de Panem
+      loadLocalImageVariants(
+        ["panem map.jpg", "panem-map.jpg", "panem_map.jpg", "Panem map.jpg", "panem map.png", "mapa.jpg"],
+        (url) => {
+          loadedAssets.mapUrl = url;
+          const wrapper = document.getElementById("map-image-wrapper");
+          const mapImg = document.getElementById("img-panem-map");
+          const svgFallback = document.getElementById("map-svg-fallback");
+          if (wrapper && mapImg && svgFallback) {
+            mapImg.src = url;
+            wrapper.classList.remove("hidden");
+            svgFallback.classList.add("hidden");
+          }
         }
-      });
+      );
+
+      // 4. panem.webp (opcional, caso exista no repositório)
+      loadLocalImageVariants(
+        ["panem.webp", "panem.jpg", "banner.webp"],
+        (url) => {
+          loadedAssets.bannerUrl = url;
+          const bannerImg = document.getElementById("img-panem-banner");
+          const bannerOverlay = document.getElementById("banner-gradient-overlay");
+          if (bannerImg && bannerOverlay) {
+            bannerImg.src = url;
+            bannerImg.classList.remove("hidden");
+            bannerOverlay.classList.remove("hidden");
+          }
+
+          const convImg = document.getElementById("img-panem-convocation");
+          if (convImg) {
+            convImg.src = url;
+            convImg.classList.remove("hidden");
+          }
+        }
+      );
     }
 
     function openLightbox() {
@@ -1051,7 +1051,7 @@
     }
 
     // ---------------------------------------------------------
-    // DADOS DOS 12 DISTRITOS COM SELOS SVG EXCLUSIVOS
+    // DADOS DOS 12 DISTRITOS (SPRITE DE distritos.jpg + FALLBACK SVG)
     // ---------------------------------------------------------
     const DISTRICTS = [
       {
@@ -1059,6 +1059,8 @@
         name: "Distrito 1",
         role: "Artigos de Luxo",
         description: "Responsável pela produção de joias, diamantes e artigos de luxo exclusivos para a elite da Capital.",
+        spriteCol: 0,
+        spriteRow: 0,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1073,6 +1075,8 @@
         name: "Distrito 2",
         role: "Alvenaria",
         description: "Fornece pedra, alvenaria monumental e abriga o principal centro de treinamento dos Pacificadores.",
+        spriteCol: 1,
+        spriteRow: 0,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1087,6 +1091,8 @@
         name: "Distrito 3",
         role: "Tecnologia",
         description: "Centro industrial de eletrônicos, circuitos, comunicações e sistemas automatizados de Panem.",
+        spriteCol: 2,
+        spriteRow: 0,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1101,6 +1107,8 @@
         name: "Distrito 4",
         role: "Pesca",
         description: "Distrito costeiro especializado em pesca marítima, redes, arpões e frutos do mar para a Capital.",
+        spriteCol: 3,
+        spriteRow: 0,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1114,6 +1122,8 @@
         name: "Distrito 5",
         role: "Energia",
         description: "Responsável pela geração e distribuição de energia elétrica, hidrelétrica e solar para toda Panem.",
+        spriteCol: 4,
+        spriteRow: 0,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1126,6 +1136,8 @@
         name: "Distrito 6",
         role: "Transporte",
         description: "Constrói e opera a malha ferroviária de alta velocidade, aerobarcos e logística de Panem.",
+        spriteCol: 0,
+        spriteRow: 1,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1141,6 +1153,8 @@
         name: "Distrito 7",
         role: "Madeira",
         description: "Coberto por vastas florestas de coníferas, fornece madeira nobre e papel para a nação.",
+        spriteCol: 1,
+        spriteRow: 1,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1154,6 +1168,8 @@
         name: "Distrito 8",
         role: "Têxteis",
         description: "Fábricas têxteis dedicadas à produção de tecidos, uniformes dos Pacificadores e vestuário.",
+        spriteCol: 2,
+        spriteRow: 1,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1169,6 +1185,8 @@
         name: "Distrito 9",
         role: "Grãos",
         description: "Extensas planícies cerealíferas responsáveis pelo cultivo de trigo e grãos essenciais.",
+        spriteCol: 3,
+        spriteRow: 1,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1182,6 +1200,8 @@
         name: "Distrito 10",
         role: "Pecuária",
         description: "Vastos campos dedicados à criação de gado e abastecimento de carnes para a Capital.",
+        spriteCol: 4,
+        spriteRow: 1,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1195,6 +1215,8 @@
         name: "Distrito 11",
         role: "Agricultura",
         description: "Pomares e plantações férteis responsáveis pela colheita de frutas, hortaliças e algodão.",
+        spriteCol: 0,
+        spriteRow: 2,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1209,6 +1231,8 @@
         name: "Distrito 12",
         role: "Mineração",
         description: "Localizado nas montanhas ricas em carvão mineral, responsável pela extração subterrânea.",
+        spriteCol: 1,
+        spriteRow: 2,
         svg: `
           <svg viewBox="0 0 80 80" class="w-full h-full">
             <circle cx="40" cy="40" r="36" fill="#111316" stroke="#9e967d" stroke-width="1.5"/>
@@ -1220,6 +1244,25 @@
           </svg>`
       }
     ];
+
+    // Retorna o selo oficial recortado de distritos.jpg (ou o SVG caso a imagem não esteja presente)
+    function getDistrictSealHTML(district, sizeClass = "w-20 h-24") {
+      if (loadedAssets.distritosUrl) {
+        const posX = (district.spriteCol / 4) * 100;
+        const posY = (district.spriteRow / 2) * 100;
+        return `
+          <div class="${sizeClass} rounded-xl bg-[#111316] border border-[#9e967d]/35 p-1 flex items-center justify-center shadow-inner overflow-hidden">
+            <div
+              class="w-full h-full district-sprite"
+              role="img"
+              aria-label="Insígnia oficial do ${district.name}"
+              style="background-image: url('${loadedAssets.distritosUrl}'); background-position: ${posX}% ${posY}%;"
+            ></div>
+          </div>
+        `;
+      }
+      return `<div class="${sizeClass} flex items-center justify-center">${district.svg}</div>`;
+    }
 
     // Vencedores canônicos para Mentores (EXCLUINDO Katniss Everdeen e Peeta Mellark)
     const MENTORS = [
@@ -1313,7 +1356,7 @@
       grid.innerHTML = DISTRICTS.map(d => `
         <article class="district-card rounded-xl p-5 flex flex-col justify-between gap-4">
           <div class="flex flex-col items-center text-center gap-3">
-            <div class="w-20 h-20">${d.svg}</div>
+            ${getDistrictSealHTML(d, "w-20 h-24")}
             <div>
               <p class="text-[10px] uppercase tracking-[0.28em] text-[#9e967d]">${d.name}</p>
               <h4 class="font-imperial text-lg text-[#cfc9b6] font-semibold mt-0.5">${d.role}</h4>
@@ -1354,7 +1397,7 @@
 
       document.getElementById("map-info-title").textContent = `${d.name} — ${d.role}`;
       document.getElementById("map-info-content").innerHTML = `
-        <div class="w-24 h-24 mx-auto">${d.svg}</div>
+        <div class="flex justify-center">${getDistrictSealHTML(d, "w-24 h-28")}</div>
         <div class="text-center space-y-2">
           <span class="inline-block px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.25em] border border-[#9e967d]/35 bg-[#0b0c0d] text-[#b5ae96]">
             Função: ${d.role}
@@ -1407,15 +1450,12 @@
       clearAllTimers();
       selectedDistrict = d;
 
-      // Exibe a aba de Colheita na navegação
       document.getElementById("tab-btn-reaping").classList.remove("hidden");
 
-      // Atualiza cabeçalho da Colheita
-      document.getElementById("reaping-district-seal").innerHTML = d.svg;
+      document.getElementById("reaping-district-seal").innerHTML = getDistrictSealHTML(d, "w-16 h-20");
       document.getElementById("reaping-district-name").textContent = d.name;
       document.getElementById("reaping-district-role").textContent = `Função Principal: ${d.role}`;
 
-      // Reseta formulário e etapas
       document.getElementById("reaping-form").reset();
       document.getElementById("reaping-error-box").classList.add("hidden");
       showReapingStep("form");
@@ -1452,7 +1492,6 @@
           return;
         }
 
-        // Validação obrigatória de idade: entre 12 e 18 anos
         if (age < 12 || age > 18) {
           errorText.textContent = `Cidadão com ${age} anos não está elegível. Segundo as leis da Capital, apenas cidadãos entre 12 e 18 anos podem se inscrever na Colheita dos Tributos.`;
           errorBox.classList.remove("hidden");
@@ -1479,7 +1518,7 @@
 
       const totalSeconds = 30;
       let remaining = totalSeconds;
-      const circumference = 2 * Math.PI * 52; // ~326.73
+      const circumference = 2 * Math.PI * 52;
       const ring = document.getElementById("countdown-ring");
       const secDisplay = document.getElementById("countdown-seconds");
       const urnDisplay = document.getElementById("urn-shuffling-name");
@@ -1488,14 +1527,12 @@
       ring.style.strokeDashoffset = 0;
       secDisplay.textContent = remaining;
 
-      // Embaralhamento visual de nomes na urna
       shuffleInterval = setInterval(() => {
         const pool = [...URN_NAMES, currentTribute.name];
         const randomName = pool[Math.floor(Math.random() * pool.length)];
         urnDisplay.textContent = randomName;
       }, 160);
 
-      // Contagem regressiva de 30s -> 0s
       reapingInterval = setInterval(() => {
         remaining--;
         secDisplay.textContent = remaining;
@@ -1528,7 +1565,7 @@
       showTributeSelected("Voluntário");
     }
 
-    // Exibe a tela oficial de Tributo Convocado com Mentor, Estilista, Arena e Countdown de 5 dias
+    // Exibe a tela oficial de Tributo Convocado
     function showTributeSelected(statusLabel) {
       const mentor = MENTORS[Math.floor(Math.random() * MENTORS.length)];
       const stylist = STYLISTS[Math.floor(Math.random() * STYLISTS.length)];
@@ -1549,11 +1586,11 @@
       startFiveDayGamesCountdown();
     }
 
-    // Contagem regressiva ao vivo de 5 dias (05d : 00h : 00m : 00s)
+    // Contagem regressiva ao vivo de 5 dias
     function startFiveDayGamesCountdown() {
       if (gamesCountdownInterval) clearInterval(gamesCountdownInterval);
 
-      let totalSecs = 5 * 24 * 60 * 60; // 5 dias em segundos
+      let totalSecs = 5 * 24 * 60 * 60;
 
       const updateDisplay = () => {
         const days = Math.floor(totalSecs / 86400);
